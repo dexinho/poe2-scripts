@@ -20,9 +20,9 @@ def move_items_from_inventory():
     for i in range(0, 5, 2):
         for j in range(0, 1, 1):
             pyautogui.moveTo(
-                STARTING_POSITIONS["inventory"]["first_slot"][0]
+                STARTING_POSITIONS["inventory"]["main"]["first_slot"][0]
                 + PIXEL_SIZES["inventory"]["slot"][0] * i,
-                STARTING_POSITIONS["inventory"]["first_slot"][1]
+                STARTING_POSITIONS["inventory"]["main"]["first_slot"][1]
                 + PIXEL_SIZES["inventory"]["slot"][1] * j,
             )
             pyautogui.sleep(0.005)
@@ -73,10 +73,14 @@ def merchant_swap(option):
 
         image_res = locate_image(
             region=second_row_second_col,
-            image_name=IMAGE_NAMES["npcs"]["ange"]["merchant"]["empty_slot_selling"],
-            folder_path=FOLDER_PATHS["assets"]["images"]["npcs"]["ange"]["merchant"],
+            image_name=IMAGE_NAMES["npcs"]["ange"]["merchant"]["selling"][
+                "empty_slot_selling"
+            ],
+            folder_path=FOLDER_PATHS["assets"]["images"]["npcs"]["ange"]["merchant"][
+                ["selling"]
+            ],
             confidence=0.75,
-            constant_focus=False,
+            move_mouse=False,
         )
 
         if image_res:

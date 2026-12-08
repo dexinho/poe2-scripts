@@ -1,15 +1,15 @@
 from utility.config import REGIONS, FOLDER_PATHS, IMAGE_NAMES, HIDEOUT_OWNERS
 from utility.locate_image import locate_image
 from utility.focus_game import focus_game
-from utility.join_hideout import join_hideout
+from utility.hideout_management import join_hideout
 from utility.move_item import move_item
-from utility.main import start_poe2, character_active
+from utility.main import start_poe2, poe_character_active
 from utility.main import wait_for
 from utility.errors import PoeCharacterNotActive
 import pyautogui
 import time
 
-# pyautogui.FAILSAFE = False
+# fix merchant -> buying folder as its still using old version without it
 pyautogui.PAUSE = 0
 
 
@@ -18,7 +18,7 @@ def handle_hideout_change(hideout_owner_name=""):
     print(f"Changing hideout...")
     join_hideout(hideout_owner_name)
     pyautogui.sleep(2.5)
-    wait_for(character_active, wait_attempt_threshold=250, delay=0.1)
+    wait_for(poe_character_active, wait_attempt_threshold=250, delay=0.1)
 
 
 def locate_merchant_logo():
@@ -55,9 +55,13 @@ def find_highlighted_item():
             continue
 
         image_result = snipe_item(
-            region=REGIONS["npcs"]["ange"]["merchant"]["area_buying"],
-            folder_path=FOLDER_PATHS["assets"]["images"]["npcs"]["ange"]["merchant"],
-            image_name=IMAGE_NAMES["npcs"]["ange"]["merchant"][item_highlight],
+            region=REGIONS["npcs"]["ange"]["merchant"]["buying"]["area"],
+            folder_path=FOLDER_PATHS["assets"]["images"]["npcs"]["ange"]["merchant"][
+                "buying"
+            ],
+            image_name=IMAGE_NAMES["npcs"]["ange"]["merchant"]["buying"][
+                item_highlight
+            ],
         )
         if image_result:
             return True
@@ -65,7 +69,7 @@ def find_highlighted_item():
     return None
 
 
-def auto_buy():
+def snipe_items():
     focus_game()
     last_join = time.time()
 
@@ -110,4 +114,4 @@ def auto_buy():
             continue
 
 
-auto_buy()
+snipe_items()

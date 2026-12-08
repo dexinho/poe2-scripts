@@ -1,15 +1,11 @@
 import pyautogui
 
-
-def move_item(position):
-    pyautogui.moveTo(position)
-    pyautogui.sleep(0.05)
-
+def move_item(delay=0.05):
     pyautogui.keyDown("ctrl")
-    pyautogui.sleep(0.05)
+    pyautogui.sleep(delay)
 
     pyautogui.click()
-    pyautogui.sleep(0.05)
+    pyautogui.sleep(delay)
 
     pyautogui.keyUp("ctrl")
-    pyautogui.sleep(0.05)
+    pyautogui.sleep(delay)

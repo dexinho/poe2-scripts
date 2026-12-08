@@ -1,9 +1,9 @@
 import pyautogui
-from utility.errors import PoeCharacterNotActive, PoeCharacterBugged
+from utility.errors import PoeNotRunning
 
 
-def wait_for(callback, *args, wait_attempt_threshold=10, delay=1):
-    from utility.main import character_active
+def wait_for(callback, *args, wait_attempt_threshold=300, delay=0.01, raise_error=None):
+    from utility.main import poe_character_active
 
     for wait_attempt in range(wait_attempt_threshold):
         if wait_attempt > 0:
@@ -13,11 +13,11 @@ def wait_for(callback, *args, wait_attempt_threshold=10, delay=1):
             return callback_res
         pyautogui.sleep(delay)
 
-    if character_active():
-        raise PoeCharacterBugged(
-            f"Timeout waiting for {callback.__name__}. Character bugged."
+    if raise_error:
+        raise raise_error(
+            f"Timeout waiting for {callback.__name__}"
         )
 
-    raise PoeCharacterNotActive(
-        f"Timeout waiting for {callback.__name__}. Character not active."
+    raise PoeNotRunning(
+        f"Timeout waiting for {callback.__name__}. POE2 not running."
     )

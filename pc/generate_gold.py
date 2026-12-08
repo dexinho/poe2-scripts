@@ -12,13 +12,13 @@ from utility.move_item import move_item
 from utility.focus_game import focus_game
 from utility.open_object import open_npc_shop
 from utility.wait_for import wait_for
-from utility.join_hideout import join_hideout
+from utility.hideout_management import join_hideout
 from utility.inventory_management import (
     from_inventory,
-    locate_currency_in_inventory,
+    locate_inventory_currency,
 )
-from utility.stash_management import open_stash, locate_currency_in_currency_tab
-from utility.main import start_poe2, character_active
+from utility.stash_management import open_hideout_stash, locate_currency_in_currency_tab
+from utility.main import start_poe2, poe_character_active
 from utility.errors import PoeCharacterNotActive, PoeCharacterBugged
 
 pyautogui.PAUSE = 0
@@ -26,7 +26,7 @@ action_delay = GENERATE_GOLD_DATA["action_delay"]
 
 
 def select_omen_of_bartering():
-    wait_for(open_stash, wait_attempt_threshold=25, delay=0.02)
+    wait_for(open_hideout_stash, wait_attempt_threshold=25, delay=0.02)
     wait_for(
         locate_currency_in_currency_tab,
         "omen of bartering",
@@ -36,7 +36,7 @@ def select_omen_of_bartering():
     move_item(pyautogui.position())
     pyautogui.sleep(0.1)
     wait_for(
-        locate_currency_in_inventory,
+        locate_inventory_currency,
         "omen of bartering",
         wait_attempt_threshold=25,
         delay=0.02,
@@ -98,7 +98,7 @@ def handle_purchase_window():
         region=REGIONS["npcs"]["gwennen"]["deal"]["purchase_window"],
         folder_path=FOLDER_PATHS["assets"]["images"]["npcs"]["gwennen"]["deal"],
         image_name=IMAGE_NAMES["npcs"]["gwennen"]["deal"]["purchase_window"],
-        constant_focus=False,
+        move_mouse=False,
     )
 
     if image_res:
@@ -115,7 +115,7 @@ def handle_deal_window():
         region=REGIONS["npcs"]["gwennen"]["deal"]["deal_window"],
         folder_path=FOLDER_PATHS["assets"]["images"]["npcs"]["gwennen"]["deal"],
         image_name=IMAGE_NAMES["npcs"]["gwennen"]["deal"]["deal_window"],
-        constant_focus=False,
+        move_mouse=False,
     )
 
     if image_res:
@@ -131,7 +131,7 @@ def handle_prepare_item_for_purchase():
         region=REGIONS["npcs"]["gwennen"]["deal"]["area"],
         folder_path=FOLDER_PATHS["assets"]["images"]["npcs"]["gwennen"]["deal"],
         image_name=IMAGE_NAMES["npcs"]["gwennen"]["deal"]["item_highlight"],
-        constant_focus=False,
+        move_mouse=False,
     )
 
     if image_res:
@@ -149,7 +149,7 @@ def buy_items_from_gwennen(item_purchase_quantity):
         region=REGIONS["npcs"]["gwennen"]["deal"]["area"],
         folder_path=FOLDER_PATHS["assets"]["images"]["npcs"]["gwennen"]["deal"],
         image_name=IMAGE_NAMES["npcs"]["gwennen"]["deal"]["item_highlight"],
-        constant_focus=False,
+        move_mouse=False,
     )
 
     if not image_res:
@@ -234,11 +234,11 @@ def use_currency(currency_name):
     for row_idx in range(1, 4, 2):
         for column_idx in range(12):
             x = (
-                STARTING_POSITIONS["inventory"]["first_slot"][0]
+                STARTING_POSITIONS["inventory"]["main"]["first_slot"][0]
                 + PIXEL_SIZES["inventory"]["slot"][0] * column_idx
             )
             y = (
-                STARTING_POSITIONS["inventory"]["first_slot"][1]
+                STARTING_POSITIONS["inventory"]["main"]["first_slot"][1]
                 + PIXEL_SIZES["inventory"]["slot"][1] * row_idx
             )
 
@@ -280,7 +280,7 @@ def is_gwennen_deal_window_open():
 
 
 def modify_gwennen_items(modifier_currency):
-    wait_for(open_stash, wait_attempt_threshold=25, delay=0.01)
+    wait_for(open_hideout_stash, wait_attempt_threshold=25, delay=0.01)
     print(f"Modifying Gwennen's items...")
     use_currency(modifier_currency)
     pyautogui.press("esc")
@@ -299,15 +299,15 @@ def handle_hideout_change(change_hideout=None):
         join_hideout(GENERATE_GOLD_DATA["hideout_owner_name"])
         join_hideout(GENERATE_GOLD_DATA["hideout_owner_name_backup"])
         pyautogui.sleep(2.5)
-        wait_for(character_active, wait_attempt_threshold=250, delay=0.1)
+        wait_for(poe_character_active, wait_attempt_threshold=250, delay=0.1)
         join_hideout()
         pyautogui.sleep(2.5)
-        wait_for(character_active, wait_attempt_threshold=100, delay=0.1)
+        wait_for(poe_character_active, wait_attempt_threshold=100, delay=0.1)
         GENERATE_GOLD_DATA["is_hideout_changed"] = True
 
 
 def return_omen_of_bartering_to_stash():
-    wait_for(open_stash, wait_attempt_threshold=25, delay=0.02)
+    wait_for(open_hideout_stash, wait_attempt_threshold=25, delay=0.02)
     from_inventory(currency_name="omen of bartering")
     pyautogui.press("esc")
     pyautogui.sleep(action_delay)
@@ -336,7 +336,7 @@ def generate_gold(
     while True:
         try:
 
-            if not character_active():
+            if not poe_character_active():
                 raise PoeCharacterNotActive("Character not active!")
 
             if not GENERATE_GOLD_DATA["is_game_focused"]:

@@ -10,13 +10,13 @@ from utility.config import (
 from utility.wait_for import wait_for
 from utility.locate_image import locate_image
 from utility.stash_management import (
-    open_stash,
-    select_stash_tab,
-    highlight_items,
+    open_hideout_stash,
+    open_stash_tab,
+    paste_regex,
     locate_currency_in_currency_tab,
 )
 
-from utility.inventory_management import locate_currency_in_inventory
+from utility.inventory_management import locate_inventory_currency
 
 pyautogui.PAUSE = 0.01
 
@@ -24,7 +24,7 @@ pyautogui.PAUSE = 0.01
 def quick_open_stash_and_npc(npc_name="ange"):
     pyautogui.keyDown("alt")
     pyautogui.sleep(0.02)
-    pyautogui.moveTo(STARTING_POSITIONS["stash"]["position"])
+    pyautogui.moveTo(STARTING_POSITIONS["stash"]['main']["position"])
     pyautogui.sleep(0.02)
     pyautogui.click()
     pyautogui.sleep(0.02)
@@ -78,7 +78,7 @@ def get_omen_of_bartering(bartering_stack_quantity=11):
 
 
 def select_omen_of_bartering(bartering_stack_quantity=11):
-    inventory_slot_first_pos = STARTING_POSITIONS["inventory"]["first_slot"]
+    inventory_slot_first_pos = STARTING_POSITIONS["inventory"]["main"]["first_slot"]
     inventory_slot_size = PIXEL_SIZES["inventory"]["slot"]
 
     omens_selected = 0
@@ -127,7 +127,7 @@ def from_stash_to_npc():
                 image_name=IMAGE_NAMES["stash"]["tabs"]["quad"]["highlight"],
                 region=region,
                 confidence=0.80,
-                constant_focus=False,
+                move_mouse=False,
             )
             print(image_res)
 
@@ -148,7 +148,7 @@ def from_stash_to_npc():
 
 
 def omen_of_bartering_to_stash_from_inventory():
-    omen_of_bartering_location_res = locate_currency_in_inventory("omen of bartering")
+    omen_of_bartering_location_res = locate_inventory_currency("omen of bartering")
     if omen_of_bartering_location_res:
         pyautogui.moveTo(omen_of_bartering_location_res["position"])
         pyautogui.sleep(0.02)
@@ -176,7 +176,7 @@ def sell_item_to_npc(item_position):
 
 
 def open_bartering_stash_tab(tab_position):
-    select_stash_tab(tab_position=tab_position, slow_load=True)
+    open_stash_tab(tab_index=tab_position, slow_load=True)
 
 
 def sell_quad(quad_tab_positions=[9], use_omen_of_bartering=None):
@@ -184,7 +184,7 @@ def sell_quad(quad_tab_positions=[9], use_omen_of_bartering=None):
     omen_of_bartering_stacks_per_quad = 15
     focus_game()
     for tab_position in quad_tab_positions:
-        wait_for(open_stash, delay=0.1)
+        wait_for(open_hideout_stash, delay=0.1)
 
         if (
             use_omen_of_bartering
@@ -203,8 +203,8 @@ def sell_quad(quad_tab_positions=[9], use_omen_of_bartering=None):
                 bartering_stack_quantity=omen_of_bartering_stacks_per_quad
             )
 
-        select_stash_tab(tab_position=tab_position, slow_load=False)
-        highlight_items()
+        open_stash_tab(tab_index=tab_position, slow_load=False)
+        paste_regex()
         wait_for(quick_open_stash_and_npc)
         from_stash_to_npc()
 

@@ -13,7 +13,7 @@ from utility.config import (
     PIXEL_SIZES,
 )
 from utility.focus_game import focus_game
-from utility.stash_management import open_stash, select_stash_tab
+from utility.stash_management import open_hideout_stash, open_stash_tab
 
 pyautogui.PAUSE = 0
 
@@ -99,7 +99,7 @@ def start_reforging(attempts):
 
 
 def exit_stash():
-    pyautogui.moveTo(STARTING_POSITIONS["stash"]["exit_button"])
+    pyautogui.moveTo(STARTING_POSITIONS["stash"]["main"]["exit_button"])
     pyautogui.sleep(0.05)
     pyautogui.click()
     pyautogui.sleep(0.25)
@@ -117,16 +117,17 @@ def exit_reforging_bench():
 
 
 def reforge_items():
-    stack_quantity = 6
-    reforging_bench_items_input_limit = 6
+    # make sure that it is divisible by 3
+    reforging_bench_items_input_limit = 48
+    stack_quantity_per_reforging_session = 48
     focus_game()
 
     while True:
 
-        wait_for(open_stash, delay=0.1)
-        select_stash_tab(tab_position=0, slow_load=False)
+        wait_for(open_hideout_stash, delay=0.1)
+        open_stash_tab(tab_index=0, slow_load=False)
         from_inventory(row_range=(0, 5), col_range=(0, 12))
-        take_currency(stack_quantity)
+        take_currency(stack_quantity_per_reforging_session)
         exit_stash()
         wait_for(open_reforging_bench)
 
@@ -137,9 +138,9 @@ def reforge_items():
             for j in range(0, 5):
                 with pyautogui.hold("ctrl"):
                     pyautogui.moveTo(
-                        STARTING_POSITIONS["inventory"]["first_slot"][0]
+                        STARTING_POSITIONS["inventory"]["main"]["first_slot"][0]
                         + PIXEL_SIZES["inventory"]["slot"][0] * i,
-                        STARTING_POSITIONS["inventory"]["first_slot"][1]
+                        STARTING_POSITIONS["inventory"]["main"]["first_slot"][1]
                         + PIXEL_SIZES["inventory"]["slot"][1] * j,
                     )
                     pyautogui.sleep(0.02)

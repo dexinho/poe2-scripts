@@ -3,14 +3,13 @@ import numpy as np
 import cv2
 import pytesseract
 import re
-from PIL import Image
-
+from PIL import Image, ImageOps
 from utility.config import DISPLAY_SETTINGS
-
-sct = mss.mss()
 
 
 def read_text_from_image(region):
+
+    sct = mss.mss()
     fixed_region = {
         "left": region[0],
         "top": region[1],

@@ -70,15 +70,17 @@ def click_play():
     return None
 
 
-def character_active():
-    image_res = locate_image(
+def poe_character_active():
+    character_active_res = locate_image(
         folder_path=FOLDER_PATHS["assets"]["images"]["main"],
-        image_name=IMAGE_NAMES["main"]["character_active"],
-        region=REGIONS["main"]["character_active"],
+        image_name=IMAGE_NAMES["main"]["poe_character_active"],
+        region=REGIONS["main"]["poe_character_active"],
         confidence=0.9,
-    )
+    )  # bottom right corner, next to mana
+    if not character_active_res:
+        print("unable to locate active character...")
 
-    return image_res
+    return character_active_res
 
 
 def enter_game(max_retries=100, delay=0.1):
@@ -105,7 +107,7 @@ def start_poe2(max_retries=10):
             print(f"Starting PoE2 (attempt {attempt + 1}/{max_retries})")
 
             wait_for(enter_game, wait_attempt_threshold=100)
-            wait_for(character_active, wait_attempt_threshold=100)
+            wait_for(poe_character_active, wait_attempt_threshold=100)
 
             print("PoE2 started successfully.")
             return True

@@ -1,8 +1,13 @@
 import pyautogui
+import random
+from utility.config import STARTING_POSITIONS
+from utility.delay import sleep
+from utility.mouse import move_to
 
 
-def focus_game(mouse_pos=(25, 25)):
+def focus_game(mouse_pos=None):
 
-    pyautogui.moveTo(mouse_pos)  # focus the game
+    move_to(STARTING_POSITIONS["screen"]["top"], duration=0.2)
+    sleep(0.05)
     pyautogui.rightClick()
-    pyautogui.sleep(0.25)
+    sleep(1, random_delay=False)

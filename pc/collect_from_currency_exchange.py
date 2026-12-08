@@ -8,7 +8,7 @@ from utility.config import (
 )
 from utility.locate_image import locate_image
 from utility.inventory_management import from_inventory
-from utility.stash_management import open_stash
+from utility.stash_management import open_hideout_stash
 from utility.wait_for import wait_for
 from utility.focus_game import focus_game
 
@@ -109,7 +109,7 @@ def open_currency_exchange():
 
 def collect_from_currency_exchange():
     focus_game()
-    wait_for(open_stash, wait_attempt_threshold=100, delay=0.02)
+    wait_for(open_hideout_stash, wait_attempt_threshold=100, delay=0.02)
     wait_for(open_currency_exchange, wait_attempt_threshold=100, delay=0.02)
     while True:
         from_currency_exchange()
