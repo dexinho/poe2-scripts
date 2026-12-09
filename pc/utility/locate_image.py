@@ -37,9 +37,11 @@ def locate_image(
     color_tolerance=40,
     max_mean_color_shift=20,
     scales=(1.0,),
-    find_all=False,  # True -> return a list of ALL matches (empty list if none)
+    find_all=False,     # True -> return a list of ALL matches (empty list if none)
+    first_found=False,  # True -> return the match nearest the top-left (reading order)
+                        #         instead of the highest-confidence one
     debug=False,
-    verbose=False,  # prints the best confidence for every call
+    verbose=False,      # prints the best confidence for every call
 ):
     if move_mouse:
         move_to(STARTING_POSITIONS["inventory"]['main']["left_side_of_inventory"])
@@ -55,9 +57,14 @@ def locate_image(
 
     best = {"score": -1.0, "scale": None, "loc": None}
 
-    matches = []      # accepted matches (only used when find_all=True)
+    collect = find_all or first_found
+    # reading order: top-to-bottom, then left-to-right
+    # (use (m["position"][1] // 10, m["position"][0]) to tolerate small vertical jitter)
+    reading_order = lambda m: (m["position"][1], m["position"][0])
+
+    matches = []      # accepted matches (only used when collecting)
     match_boxes = []  # (x, y, w, h) in region-local coords, to avoid duplicates across scales
-    max_candidates = 2000 if find_all else 200
+    max_candidates = 2000 if collect else 200
 
     for scale in _normalize_scales(scales):
         if scale == 1.0:
@@ -131,7 +138,7 @@ def locate_image(
                     "scale": scale,
                 }
 
-                if not find_all:
+                if not collect:
                     return result
 
                 # skip if it overlaps a match already found (e.g. at another scale)
@@ -151,10 +158,19 @@ def locate_image(
                     f"but color failed (ratio={color_ratio:.2f}, shift={mean_shift:.1f})"
                 )
 
-    if find_all:
-        matches.sort(key=lambda m: m["confidence"], reverse=True)
+    if collect:
         if verbose or debug:
             print(f"[locate_image] {image_name}: {len(matches)} match(es) found")
+
+        if first_found:
+            if find_all:
+                matches.sort(key=reading_order)  # whole list in reading order
+                return matches
+            if not matches:
+                return None
+            return min(matches, key=reading_order)  # single result
+
+        matches.sort(key=lambda m: m["confidence"], reverse=True)
         return matches
 
     if verbose or debug:
@@ -164,39 +180,3 @@ def locate_image(
             f"scale={best['scale']} at {best['loc']}"
         )
     return None
-
-
-# def locate_image(
-#     folder_path,
-#     image_name,
-#     confidence=0.99,
-#     move_mouse=False,
-#     region=(
-#         0,
-#         0,
-#         DISPLAY_SETTINGS["reference_width"],
-#         DISPLAY_SETTINGS["reference_height"],
-#     ),
-# ):
-
-#     if move_mouse:
-#         screen_top_position = STARTING_POSITIONS["screen"]["top"]
-#         move_to(screen_top_position)
-#         pyautogui.sleep(0.05)
-
-#     image_path = os.path.join(folder_path, image_name)
-
-#     try:
-#         location = pyautogui.locateOnScreen(
-#             image=image_path, region=region, confidence=confidence, grayscale=True
-#         )
-#         position = (
-#             location[0],
-#             location[1],
-#             location[0] + location[2],
-#             location[1] + location[3],
-#         )
-#         return {"is_found": True, "position": position}
-
-#     except pyautogui.ImageNotFoundException:
-#         return None

@@ -3,7 +3,7 @@ from utility.locate_image import locate_image
 from utility.focus_game import focus_game
 from utility.hideout_management import join_hideout
 from utility.move_item import move_item
-from utility.main import start_poe2, poe_character_active
+from utility.main import start_poe2, locate_character_active
 from utility.main import wait_for
 from utility.errors import PoeCharacterNotActive
 import pyautogui
@@ -18,7 +18,7 @@ def handle_hideout_change(hideout_owner_name=""):
     print(f"Changing hideout...")
     join_hideout(hideout_owner_name)
     pyautogui.sleep(2.5)
-    wait_for(poe_character_active, wait_attempt_threshold=250, delay=0.1)
+    wait_for(locate_character_active, wait_attempt_threshold=250, delay=0.1)
 
 
 def locate_merchant_logo():

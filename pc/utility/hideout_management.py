@@ -1,16 +1,17 @@
 import pyautogui
+from utility.delay import sleep
 from utility.config import FOLDER_PATHS, IMAGE_NAMES, REGIONS
 from utility.locate_image import locate_image
 
 
 def join_hideout(owner_name=""):
-    pyautogui.sleep(0.1)
+    sleep(0.5)
     pyautogui.press("enter")
-    pyautogui.sleep(0.1)
+    sleep(0.5)
     pyautogui.typewrite(f"/hideout {owner_name}")
-    pyautogui.sleep(0.1)
+    sleep(0.5)
     pyautogui.press("enter")
-    pyautogui.sleep(0.1)
+    sleep(0.5)
 
 
 def locate_hideout_edit_arrow(up=True, down=True):

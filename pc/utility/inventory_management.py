@@ -112,7 +112,7 @@ def open_inventory():
     sleep(0.1)
 
 
-def locate_inventory_empty_slots(
+def get_inventory_empty_slots(
     col_range=(0, 12),
     row_range=(0, 5),
     full_inventory=False,
@@ -175,7 +175,7 @@ def count_inventory_items(item_size=(1, 1), col_range=(0, 12), row_range=(0, 5))
     fit_col_range = (col_range[0], col_range[1] - w + 1)
     fit_row_range = (row_range[0], row_range[1] - h + 1)
 
-    slots = locate_inventory_empty_slots(
+    slots = get_inventory_empty_slots(
         col_range=fit_col_range,
         row_range=fit_row_range,
     )
@@ -264,8 +264,10 @@ def from_inventory(
 
     window = cells[starting_slot : starting_slot + max_items_to_move]
     if not window:
-        print("No items to move.")
-        return 0
+        print("No items to move or the item size is too big!")
+        print(max_items_to_move)
+        print(item_size)
+        return None
 
     order = _randomize_grid_order(window, band_range)
 

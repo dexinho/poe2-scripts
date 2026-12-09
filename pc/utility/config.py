@@ -147,6 +147,7 @@ IMAGE_NAMES = {
         "search_results": {
             "travel_to_hideout_button": "travel_to_hideout_button.png",
             "market_item_exists": "market_item_exists.png",
+            "search_results_text": "search_results_text.png",
             "specified_item_does_not_exist": "specified_item_does_not_exist.png",
         },
     },
@@ -302,7 +303,7 @@ REGIONS = {
             "search_button": (280, 820, 100, 20),
         },
         "search_options": None,
-        "search_results": {"travel_to_hideout_button": (1680, 200, 50, 850)},
+        "search_results": {"travel_to_hideout_button": (1680, 200, 50, 850), 'search_results_text': (1250, 15, 80, 30)},
     },
     "npcs": {
         "doryani": {
@@ -452,6 +453,7 @@ STARTING_POSITIONS = {
                     "top_side_of_merchant_items_area": (290, 175, 945, 215),
                     "left_side_of_merchant_items_area": (190, 210, 280, 880),
                     "right_side_of_merchant_items_area": (970, 135, 1100, 870),
+                    "bottom_side_of_merchant_items_area": (280, 880, 960, 960),
                 },
             },
             "buy_and_sell_items": {"area": (980, 560, 985, 565)},
@@ -519,17 +521,18 @@ HOTKEYS = {
     "dodge_roll": ["space"],
 }
 
-BUY_FROM_MARKET_DATA = [
+BUY_FROM_THE_MARKET_DATA = [
     {
-        "regex": '"heavy belt" "rarity: normal" "i.*vel:" "~b/o ([0-9]|(1|2)[0-9]) exa"',  # e
-        "item_size": (1, 1),  # e
-        "max_items_to_buy": 5,  # e
+        # "regex": '"heavy belt" "rarity: normal" "i.*vel:" "~b/o ([0-9]|(1|2)[0-9]) exa"',  # e
+        "regex": '"talisman" "crit" "~b/o ([0-9]|(1|2)[0-9]) exa"',  # e
+        "item_size": (2, 2),  # e
+        "max_items_to_buy": 15,  # e
         "max_teleport_attempts": 50,  # e
         "stash": {
             "tabs": {
                 "purchased_items": [
                     {"index": 2, "type": "normal", "is_full": False},  # e  # e
-                    {"index": 2, "type": "normal", "is_full": False},  # e  # e
+                    {"index": 3, "type": "normal", "is_full": False},  # e  # e
                 ],
             }
         },
@@ -538,20 +541,23 @@ BUY_FROM_MARKET_DATA = [
             "activity": "ready_to_start_buying_items",
         },
         "regex_used": False,
-        "items_bought_count": 0,
+        "session_items_bought_count": 0,
+        "total_items_bought_count": 0,
         "teleport_attempts_count": 0,
         "mouse_movement_duration": 0.1,
+        "max_market_attempts": 100,
     },
     {
-        "regex": '"heavy belt" "rarity: normal" "i.*vel:" "~b/o ([0-9]|(1|2)[0-9]) exa"',  # e
-        "item_size": (1, 1),  # e
-        "max_items_to_buy": 5,  # e
+        # "regex": '"heavy belt" "rarity: normal" "i.*vel:" "~b/o ([0-9]|(1|2)[0-9]) exa"',  # e
+        "regex": '"talisman" "crit" "~b/o ([0-9]|(1|2)[0-9]) exa"',  # e
+        "item_size": (2, 2),  # e
+        "max_items_to_buy": 20,  # e
         "max_teleport_attempts": 50,  # e
         "stash": {
             "tabs": {
                 "purchased_items": [
                     {"index": 2, "type": "normal", "is_full": False},  # e  # e
-                    {"index": 2, "type": "normal", "is_full": False},  # e  # e
+                    {"index": 3, "type": "normal", "is_full": False},  # e  # e
                 ],
             }
         },
@@ -560,9 +566,11 @@ BUY_FROM_MARKET_DATA = [
             "activity": "ready_to_start_buying_items",
         },
         "regex_used": False,
-        "items_bought_count": 0,
+        "session_items_bought_count": 0,
+        "total_items_bought_count": 0,
         "teleport_attempts_count": 0,
         "mouse_movement_duration": 0.1,
+        "max_market_attempts": 100,
     },
 ]
 
@@ -724,90 +732,6 @@ DESECRATE_DATA = [
                 ],
                 "finished_items": [
                     {"index": 3, "type": "normal", "is_full": False},  # e  # e
-                    {"index": 3, "type": "normal", "is_full": False},  # e  # e
-                ],
-            }
-        },
-        "random_desecrate_attempt_pause": 20,
-        "session_items_desecrated": 0,
-        "session_desecrate_attempt_count": 0,
-        "total_items_desecrated": 0,
-        "total_desecrate_attempt_count": 0,
-        "items_in_inventory_count": 0,
-        "mouse_movement_duration": 0.08,  # e
-        "process": {
-            "location": "hideout",
-            "activity": "ready_to_teleport_to_well_of_souls",
-        },
-        "is_craft_finished": False,
-        "maximum_sessions_attempts": 200,
-        "reroll_desecrate_mods_available": True,
-        "log_file_name": "desecrate_attempts.json",
-        "item_class": "",
-        "desecrate_currency": "",
-    },
-    {
-        "modifier": {
-            "desired": "spell|life|mana|spirit",  # e
-            "avoid": "increased global armour, evasion and energy",  # e
-        },
-        "currencies": {
-            "use": [
-                {
-                    "name": "runic_alloy",  # e
-                    "inventory": {
-                        "stack_size": 0,
-                        "positions": [],
-                    },
-                    "stash": {"is_available": True},
-                },
-                {
-                    "name": "preserved_collarbone",  # e
-                    "inventory": {
-                        "stack_size": 0,
-                        "positions": [],
-                    },
-                    "stash": {"is_available": True},
-                },
-            ],
-            "activate": [
-                {
-                    "name": "omen_of_sinistral_necromancy",  # e
-                    "inventory": {
-                        "stack_size": 0,
-                        "positions": [],
-                    },
-                    "stash": {"is_available": True},
-                },
-                {
-                    "name": "omen_of_abyssal_echoes",  # e
-                    "inventory": {
-                        "stack_size": 0,
-                        "positions": [],
-                    },
-                    "stash": {"is_available": True},
-                },
-            ],
-        },
-        "max_items_to_desecrate": 8,  # e
-        "max_desecrate_attempts": 500,  # e
-        "max_items_in_inventory": 1,  # e
-        "max_craft_currency_stack_size_in_inventory": 20,  # e
-        "item_size": (1, 1),  # e
-        "stash": {
-            "tabs": {
-                "craft_currencies": [
-                    {"index": 0, "type": "currency", "is_empty": False}  # e  # e
-                ],
-                "blank_items": [
-                    {
-                        "index": 2,
-                        "items": 8,
-                        "type": "normal",
-                        "moved": 0,
-                    },  # e  # e  # e
-                ],
-                "finished_items": [
                     {"index": 3, "type": "normal", "is_full": False},  # e  # e
                 ],
             }

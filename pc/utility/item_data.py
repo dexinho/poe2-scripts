@@ -258,11 +258,13 @@ def parse_item_data(text: str, extra_flags: Iterable[str] = ()) -> Item:
 
 
 def get_copied_item_data():
+  
+    pyperclip.copy("")
 
     with pyautogui.hold("ctrl"):
         sleep(0.02)
         pyautogui.press("c")
-        sleep(0.02)
+        sleep(0.05)
 
     item_data = pyperclip.paste()
 

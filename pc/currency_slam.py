@@ -24,7 +24,7 @@ from utility.inventory_management import (
     from_inventory,
     locate_inventory_logo,
     open_inventory,
-    locate_inventory_empty_slots,
+    get_inventory_empty_slots,
 )
 from utility.stash_management import (
     from_normal_tab,

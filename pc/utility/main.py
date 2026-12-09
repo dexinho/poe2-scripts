@@ -70,7 +70,7 @@ def click_play():
     return None
 
 
-def poe_character_active():
+def locate_character_active():
     character_active_res = locate_image(
         folder_path=FOLDER_PATHS["assets"]["images"]["main"],
         image_name=IMAGE_NAMES["main"]["poe_character_active"],
@@ -107,7 +107,7 @@ def start_poe2(max_retries=10):
             print(f"Starting PoE2 (attempt {attempt + 1}/{max_retries})")
 
             wait_for(enter_game, wait_attempt_threshold=100)
-            wait_for(poe_character_active, wait_attempt_threshold=100)
+            wait_for(locate_character_active, wait_attempt_threshold=100)
 
             print("PoE2 started successfully.")
             return True

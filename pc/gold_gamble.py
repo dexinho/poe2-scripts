@@ -1,6 +1,6 @@
 import pyautogui
 import re
-from utility.main import poe_character_active
+from utility.main import locate_character_active
 from utility.text_from_image import read_text_from_image
 from utility.hideout_management import join_hideout
 from utility.wait_for import wait_for
@@ -158,10 +158,10 @@ def handle_hideout_change(hideout_owner_name=None):
         print(f"Changing hideout...")
         join_hideout(hideout_owner_name)
         pyautogui.sleep(2.5)
-        wait_for(poe_character_active, wait_attempt_threshold=250, delay=0.1)
+        wait_for(locate_character_active, wait_attempt_threshold=250, delay=0.1)
         join_hideout()
         pyautogui.sleep(2.5)
-        wait_for(poe_character_active, wait_attempt_threshold=100, delay=0.1)
+        wait_for(locate_character_active, wait_attempt_threshold=100, delay=0.1)
 
 
 def return_currency_from_inv():

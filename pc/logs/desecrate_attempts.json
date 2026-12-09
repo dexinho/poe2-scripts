@@ -868,5 +868,15 @@
             "+48 to spirit",
             "45% increased energy shield from equipped body armour"
         ]
+    },
+    {
+        "timestamp": "2026-12-09 16:18:43",
+        "item_type": "amulets",
+        "desecrate_currency": "preserved_collarbone",
+        "options": [
+            "8% increased rarity of items found",
+            "+58 to maximum life",
+            "20% increased deflection rating"
+        ]
     }
 ]

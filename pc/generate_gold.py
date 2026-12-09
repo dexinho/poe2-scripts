@@ -18,7 +18,7 @@ from utility.inventory_management import (
     locate_inventory_currency,
 )
 from utility.stash_management import open_hideout_stash, locate_currency_in_currency_tab
-from utility.main import start_poe2, poe_character_active
+from utility.main import start_poe2, locate_character_active
 from utility.errors import PoeCharacterNotActive, PoeCharacterBugged
 
 pyautogui.PAUSE = 0
@@ -299,10 +299,10 @@ def handle_hideout_change(change_hideout=None):
         join_hideout(GENERATE_GOLD_DATA["hideout_owner_name"])
         join_hideout(GENERATE_GOLD_DATA["hideout_owner_name_backup"])
         pyautogui.sleep(2.5)
-        wait_for(poe_character_active, wait_attempt_threshold=250, delay=0.1)
+        wait_for(locate_character_active, wait_attempt_threshold=250, delay=0.1)
         join_hideout()
         pyautogui.sleep(2.5)
-        wait_for(poe_character_active, wait_attempt_threshold=100, delay=0.1)
+        wait_for(locate_character_active, wait_attempt_threshold=100, delay=0.1)
         GENERATE_GOLD_DATA["is_hideout_changed"] = True
 
 
@@ -336,7 +336,7 @@ def generate_gold(
     while True:
         try:
 
-            if not poe_character_active():
+            if not locate_character_active():
                 raise PoeCharacterNotActive("Character not active!")
 
             if not GENERATE_GOLD_DATA["is_game_focused"]:

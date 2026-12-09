@@ -25,7 +25,7 @@ from utility.stash_management import (
     open_hideout_stash,
 )
 from utility.inventory_management import (
-    locate_inventory_empty_slots,
+    get_inventory_empty_slots,
     from_inventory,
     count_inventory_items,
     get_inventory_currencies_positions,
@@ -73,6 +73,7 @@ from datetime import datetime
 
 pyautogui.PAUSE = 0.002
 DESECRATE = {}
+MAIN_LOOP_COUNT = 0
 
 
 def log_desecrate_options(options):
@@ -764,7 +765,7 @@ def handle_unused_currencies():
         if tab["is_empty"]:
             continue
 
-        empty_inventory_slots = locate_inventory_empty_slots(full_inventory=True)
+        empty_inventory_slots = get_inventory_empty_slots(full_inventory=True)
         if not empty_inventory_slots:
             open_stash_tab(tab_index=tab["index"])
 
@@ -773,7 +774,7 @@ def handle_unused_currencies():
             for currency in DESECRATE["currencies"]["activate"]:
                 from_inventory(currency_name=currency["name"], fast=False)
 
-        empty_inventory_slots = locate_inventory_empty_slots(full_inventory=True)
+        empty_inventory_slots = get_inventory_empty_slots(full_inventory=True)
 
         if not empty_inventory_slots:
             print("no more space in stash")
@@ -789,7 +790,7 @@ def handle_finished_items():
         if tab["is_full"]:
             continue
 
-        empty_inventory_slots = locate_inventory_empty_slots(full_inventory=True)
+        empty_inventory_slots = get_inventory_empty_slots(full_inventory=True)
         if not empty_inventory_slots:
             open_stash_tab(tab_index=tab["index"])
 
@@ -1385,9 +1386,10 @@ def handle_finished_craft():
 
 def desecrate():
     try:
-        for desecrate in DESECRATE_DATA:
-            global DESECRATE
-            DESECRATE = desecrate
+        global MAIN_LOOP_COUNT, DESECRATE
+        for i, DESECRATE in enumerate(DESECRATE_DATA):
+            if i < MAIN_LOOP_COUNT:
+                continue
 
             for _ in range(0, DESECRATE["maximum_sessions_attempts"]):
                 if DESECRATE["is_craft_finished"]:
@@ -1535,6 +1537,7 @@ def desecrate():
 
                 else:
                     raise RuntimeError(f"unknown process state {DESECRATE['process']}")
+        MAIN_LOOP_COUNT += 1
 
     except PoeCharacterNotActive:
         print("poe character not active, exiting script!")
