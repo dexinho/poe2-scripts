@@ -1,4 +1,12 @@
 import pyautogui, pyperclip, random
+from utility.config import (
+    STARTING_POSITIONS,
+    IMAGE_NAMES,
+    FOLDER_PATHS,
+    REGIONS,
+    BUY_FROM_THE_MARKET_DATA,
+    HOTKEYS,
+)
 from utility.stash_management import (
     open_hideout_stash,
     locate_stash_logo,
@@ -7,6 +15,11 @@ from utility.stash_management import (
     check_normal_tab_bottom_right_corner_empty,
     check_quad_tab_bottom_right_corner_empty,
 )
+from utility.inventory_management import (
+    from_inventory,
+    get_inventory_empty_slots,
+    locate_inventory_logo,
+)
 from utility.wait_for import wait_for
 from utility.mouse import move_to
 from utility.delay import sleep
@@ -14,11 +27,6 @@ from utility.item_data import get_copied_item_data
 from utility.locate_image import locate_image
 from utility.main import locate_character_active
 from utility.regex import paste_regex, data_matches_regex
-from utility.inventory_management import (
-    from_inventory,
-    get_inventory_empty_slots,
-    locate_inventory_logo,
-)
 from utility.hideout_management import locate_hideout_edit_arrow, join_hideout
 from utility.errors import (
     PoeCharacterNotActive,
@@ -30,17 +38,9 @@ from utility.errors import (
     HideoutEditArrowsNotLocated,
     InventorySpaceCheckFailed,
 )
-from utility.config import (
-    STARTING_POSITIONS,
-    IMAGE_NAMES,
-    FOLDER_PATHS,
-    REGIONS,
-    BUY_FROM_THE_MARKET_DATA,
-    HOTKEYS,
-)
 
 pyautogui.PAUSE = 0.01
-MAIN_LOOP_COUNT = 0
+MAIN_LOOP_COUNT = 0  # making sure that error can return to the right loop index
 BUY_FROM_THE_MARKET = {}
 
 
@@ -181,46 +181,51 @@ def open_market_panel():
 def paste_regex(regex):
     pyperclip.copy(regex)
     with pyautogui.hold("ctrl"):
-        sleep(0.05)
+        sleep(0.02)
         pyautogui.press("f")
-        sleep(0.05)
+        sleep(0.02)
 
     with pyautogui.hold("ctrl"):
-        sleep(0.05)
+        sleep(0.02)
         pyautogui.press("v")
 
     pyautogui.press("enter")
-    sleep(0.05)
+    sleep(0.02)
 
     return True
 
 
-def locate_highlighted_item(first_found=False):
+def locate_highlighted_item(first_found=True):
 
-    max_search_attempts = 10
-    for i in range(0, max_search_attempts):
-        for item_highlight in IMAGE_NAMES["npcs"]["ange"]["merchant"]["buying"]:
+    located_highlighted_item = locate_image(
+        folder_path=FOLDER_PATHS["assets"]["images"]["npcs"]["ange"]["merchant"][
+            "buying"
+        ],
+        image_name=IMAGE_NAMES["npcs"]["ange"]["merchant"]["buying"][
+            "item_highlight_1"
+        ],
+        region=REGIONS["npcs"]["ange"]["merchant"]["buying"]["item_area"],
+        confidence=0.85,
+        min_color_match=0.85,
+        first_found=first_found,
+    )
+    if located_highlighted_item:
+        return located_highlighted_item
 
-            if not item_highlight.startswith("item_highlight"):
-                continue
-
-            located_highlighted_item = locate_image(
-                folder_path=FOLDER_PATHS["assets"]["images"]["npcs"]["ange"][
-                    "merchant"
-                ]["buying"],
-                image_name=IMAGE_NAMES["npcs"]["ange"]["merchant"]["buying"][
-                    item_highlight
-                ],
-                region=REGIONS["npcs"]["ange"]["merchant"]["buying"]["item_area"],
-                confidence=0.8,
-                max_mean_color_shift=75,
-                min_color_match=0.7,
-                first_found=first_found,
-            )
-            if not located_highlighted_item:
-                continue
-
-            return located_highlighted_item
+    located_highlighted_item = locate_image(
+        folder_path=FOLDER_PATHS["assets"]["images"]["npcs"]["ange"]["merchant"][
+            "buying"
+        ],
+        image_name=IMAGE_NAMES["npcs"]["ange"]["merchant"]["buying"][
+            "item_highlight_2"
+        ],
+        region=REGIONS["npcs"]["ange"]["merchant"]["buying"]["item_area"],
+        confidence=0.85,
+        min_color_match=0.85,
+        first_found=first_found,
+    )
+    if located_highlighted_item:
+        return located_highlighted_item
 
     print("unable to locate highlighted item...")
     return None
@@ -342,14 +347,17 @@ def travel_to_hideout_from_market(travel_button_position):
     return True
 
 
-def handle_purchased_items():
+def from_inventory_to_stash(full_inventory=False):
+    open_hideout_stash()
+    wait_for(locate_stash_logo, raise_error=StashLogoNotLocated)
+    
     are_items_moved = False
     moving_items_attempted = False
     for tab in BUY_FROM_THE_MARKET["stash"]["tabs"]["purchased_items"]:
         if tab["is_full"]:
             continue
 
-        empty_inventory_slots = get_inventory_empty_slots(full_inventory=True)
+        empty_inventory_slots = get_inventory_empty_slots(full_inventory=full_inventory)
         if empty_inventory_slots:
             print("empty inventory")
             return True
@@ -390,56 +398,61 @@ def handle_purchased_items():
     return True
 
 
-def from_inventory_to_stash(full_inventory=False):
-    purchased_items_handled = handle_purchased_items()
-    if not purchased_items_handled:
-        print("failed to move purchased items")
-        exit()
+def get_max_inventory_items(item_size, inventory_size=(12, 5)):
+    item_width, item_height = item_size
+    inventory_width, inventory_height = inventory_size
 
-    return True
+    items_per_row = inventory_width // item_width
+    rows_available = inventory_height // item_height
+
+    return items_per_row * rows_available
 
 
-def handle_inventory_space_check(
-    col_range=(10, 12), row_range=(2, 5), full_inventory=False
-):
-    # there is gold deduction animation text coming from bottom right side of the inventory, so we are checking top right area
-    print("handling inventory space check...")
-    empty_inventory_slots = []
-    inventory_logo = locate_inventory_logo(move_mouse=False)
-    if not inventory_logo:
-        print("inventory not open")
-        pyautogui.hotkey(HOTKEYS["inventory"])
+def has_inventory_space(items_purchased_count, item_size, inventory_size=(12, 5)):
+    max_items = get_max_inventory_items(item_size, inventory_size)
+    return items_purchased_count < max_items
+
+
+def handle_inventory_space_check(full_inventory=False):
+    if full_inventory:
+        inventory_logo = locate_inventory_logo(move_mouse=False)
+        if not inventory_logo:
+            print("inventory not open")
+            pyautogui.hotkey(HOTKEYS["inventory"])
         sleep(0.5)
 
-    if full_inventory:
         empty_inventory_slots = get_inventory_empty_slots(
-            move_mouse=True, full_inventory=True
+            move_mouse=True, full_inventory=full_inventory
         )
 
         return empty_inventory_slots
 
-    empty_inventory_slots = get_inventory_empty_slots(
-        col_range=col_range, row_range=row_range, move_mouse=False
+    # items_purchased_count = BUY_FROM_THE_MARKET["session_items_bought_count"]
+    # item_size = BUY_FROM_THE_MARKET["item_size"]
+
+    # inventory_space = has_inventory_space(
+    #     items_purchased_count=items_purchased_count, item_size=item_size
+    # )
+    inventory_empty_slots = get_inventory_empty_slots(
+        row_range=(1, 5), col_range=(10, 12), move_mouse=False
     )
 
-    for empty_inventory_slot in empty_inventory_slots:
-        if not empty_inventory_slot["is_empty"]:
-            return False
+    for inventory_empty_slot in inventory_empty_slots:
+        if not inventory_empty_slot["is_empty"]:
+            return None
 
     return True
 
 
-def handle_purchased_all_items(full_inventory=False):
-    print(BUY_FROM_THE_MARKET)
+def handle_purchased_items(full_inventory=False):
     join_hideout()
     wait_for(locate_hideout_edit_arrow, raise_error=HideoutEditArrowsNotLocated)
-    open_hideout_stash()
     from_inventory_to_stash(full_inventory=full_inventory)
     inventory_space_empty = handle_inventory_space_check(full_inventory=True)
-    if inventory_space_empty:
-        return True
+    if not inventory_space_empty:
+        return None
 
-    return None
+    return True
 
 
 def start_buying():
@@ -465,11 +478,17 @@ def start_buying():
                 raise_error=MarketPanelSearchButtonNotLocated,
             )
             click_market_panel_search_button()
+            if not BUY_FROM_THE_MARKET["market_running"]:
+                sleep(0.5)
+                click_market_panel_search_button()
+
             sleep(1, random_delay=False)  # enough time to search
             market_panel_travel_button = wait_for(
                 locate_market_panel_travel_to_hideout_button,
                 raise_error=MarketPanelTravelButtonNotLocated,
             )
+
+        BUY_FROM_THE_MARKET["market_running"] = True
 
         travel_to_hideout_from_market(
             travel_button_position=market_panel_travel_button["position"]
@@ -510,7 +529,6 @@ def start_buying():
         if market_panel_logo:
             close_market_panel()
 
-        print("its confirmed that we are traveling to someone's hideout")
         sleep(
             1, random_delay=False
         )  # its confirmed that we are traveling to someone's hideout
@@ -531,13 +549,13 @@ def start_buying():
             raise_error=MerchantLogoNotLocated,
         )
 
-        sleep(0.5)  # enough time to load currency
-
-        merchant_text_search_area = locate_merchant_regex()
-        if merchant_text_search_area or not BUY_FROM_THE_MARKET["regex_used"]:
-            paste_regex(regex)
-            BUY_FROM_THE_MARKET["regex_used"] = True
-            sleep(1)
+        paste_regex(regex)
+        sleep(1.5, random_delay=False)
+        # merchant_text_search_area = locate_merchant_regex()
+        # if merchant_text_search_area or not BUY_FROM_THE_MARKET["regex_used"]:
+        #     paste_regex(regex)
+        #     BUY_FROM_THE_MARKET["regex_used"] = True
+        #     sleep(1)
 
         handle_random_mouse_movement_based_on_items_bought(
             items_bought=BUY_FROM_THE_MARKET["session_items_bought_count"], fast=True
@@ -545,14 +563,19 @@ def start_buying():
 
         first_highlight_found = False
         second_search_attempt = False
+        last_highlighted_item_bought_position = (0, 0, 0, 0)
+        last_highlighted_item_bought_position_offset = 5
+        duplicate_purchase_attempts_count = 0
+        max_duplicate_purchase_attempts = 100
+        highlighted_item_position_offset_x = (10, 40)
+        highlighted_item_position_offset_y = (5, 10)
         while True:
 
             wait_for(
                 handle_inventory_space_check,
-                wait_attempt_threshold=3,
                 raise_error=InventorySpaceCheckFailed,
+                wait_attempt_threshold=3,
             )
-
             located_highlighted_item = locate_highlighted_item(
                 first_found=first_highlight_found
             )
@@ -560,11 +583,24 @@ def start_buying():
             if not located_highlighted_item:
                 break
 
-            highlighted_item_position_offset = (10, 30)
+            if all(
+                abs(current - previous) <= last_highlighted_item_bought_position_offset
+                for current, previous in zip(
+                    located_highlighted_item["position"],
+                    last_highlighted_item_bought_position,
+                )
+            ):  # sometimes it tries to buy item on the same or similar position, we skip those
+                duplicate_purchase_attempts_count += 1
+
+                if duplicate_purchase_attempts_count >= max_duplicate_purchase_attempts:
+                    break
+
+                continue
+
             move_to(
                 position=located_highlighted_item["position"],
-                offset_x=highlighted_item_position_offset,
-                offset_y=highlighted_item_position_offset,
+                offset_x=highlighted_item_position_offset_x,
+                offset_y=highlighted_item_position_offset_y,
                 duration=BUY_FROM_THE_MARKET["mouse_movement_duration"],
             )  # highlight of the item is on the top left side, we move the mouse slightly to the right bottom
 
@@ -572,13 +608,11 @@ def start_buying():
             regex_match = data_matches_regex(regex=regex, data=item_data)
 
             if not regex_match:
-                print("trying again")
                 move_to(
                     STARTING_POSITIONS["npcs"]["ange"]["merchant"]["buying"][
                         "bottom_side_of_merchant_items_area"
                     ]
                 )  # so it doesn't cover next highlight search
-                sleep(0.1)
                 first_highlight_found = True
                 if second_search_attempt:
                     break
@@ -590,12 +624,14 @@ def start_buying():
             if BUY_FROM_THE_MARKET["session_items_bought_count"] % random_flag == 0:
                 move_to(
                     position=located_highlighted_item["position"],
-                    offset_x=highlighted_item_position_offset,
-                    offset_y=highlighted_item_position_offset,
+                    offset_x=highlighted_item_position_offset_x,
+                    offset_y=highlighted_item_position_offset_y,
                     duration=BUY_FROM_THE_MARKET["mouse_movement_duration"],
                 )
 
             buy_highlighted_item()
+            last_highlighted_item_bought_position = located_highlighted_item["position"]
+            duplicate_purchase_attempts_count = 0
 
             is_warning_showing = handle_price_different_warning()
             if is_warning_showing:
@@ -605,14 +641,13 @@ def start_buying():
             else:
                 move_to(
                     position=located_highlighted_item["position"],
-                    offset_x=highlighted_item_position_offset,
-                    offset_y=highlighted_item_position_offset,
+                    offset_x=highlighted_item_position_offset_x,
+                    offset_y=highlighted_item_position_offset_y,
                     duration=BUY_FROM_THE_MARKET["mouse_movement_duration"],
                 )  # more randomness after buying an item
 
             BUY_FROM_THE_MARKET["session_items_bought_count"] += 1
             BUY_FROM_THE_MARKET["total_items_bought_count"] += 1
-            print("povecalo povecalo povecalo")
 
             if (
                 BUY_FROM_THE_MARKET["total_items_bought_count"]
@@ -655,11 +690,10 @@ def buy_from_the_market():
                     == "ready_to_handle_purchased_items"
                 ):
                     sleep(0.5)  # so it doesn't instantly travel back to hideout
-                    print('session_items_bought_count', BUY_FROM_THE_MARKET['session_items_bought_count'])
-                    purchased_items_handled = handle_purchased_all_items()
+                    purchased_items_handled = handle_purchased_items()
 
                     if not purchased_items_handled:
-                        handle_purchased_all_items(full_inventory=True)
+                        handle_purchased_items(full_inventory=True)
 
                     close_stash()
                     BUY_FROM_THE_MARKET["session_items_bought_count"] = 0
@@ -777,7 +811,6 @@ def buy_from_the_market():
         return buy_from_the_market()
 
 
-# # fix InventorySpaceCheckFailed, once it teleports back and continues buying items, it bugs out
-# x = locate_highlighted_item(first_found=True)
-# if x:
-#     move_to(x['position'])
+# "regex": '"heavy belt" "rarity: normal" "i.*vel:" "~b/o ([0-9]|(1|2)[0-9]) exa"',  # e
+empty_inventory_slots = get_inventory_empty_slots(full_inventory=True)
+print(empty_inventory_slots)

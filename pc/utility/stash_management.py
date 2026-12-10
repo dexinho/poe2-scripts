@@ -61,14 +61,16 @@ def open_well_of_souls_stash(position):
     return True
 
 
-def locate_stash_logo():
+def locate_stash_logo(move_mouse=True):
     logo_position = (
         REGIONS["stash"]["main"]["logo"][0],
         REGIONS["stash"]["main"]["logo"][1],
         REGIONS["stash"]["main"]["logo"][0] + REGIONS["stash"]["main"]["logo"][2],
         REGIONS["stash"]["main"]["logo"][1] + REGIONS["stash"]["main"]["logo"][3],
     )
-    move_to(logo_position, duration=0.1)
+    if move_mouse:
+        move_to(logo_position, duration=0.1)
+        
     stash_logo_res = locate_image(
         folder_path=FOLDER_PATHS["assets"]["images"]["stash"]["main"],
         image_name=IMAGE_NAMES["stash"]["main"]["logo"],

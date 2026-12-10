@@ -178,6 +178,9 @@ IMAGE_NAMES = {
             },
             "merchant": {
                 "buying": {
+                    "item_highlight_blue": "item_highlight_blue.png",
+                    "item_highlight_red": "item_highlight_red.png",
+                    "item_highlight_purple": "item_highlight_purple.png",
                     "item_highlight_1": "item_highlight_1.png",
                     "item_highlight_2": "item_highlight_2.png",
                     "price_different_warning": "price_different_warning.png",
@@ -523,10 +526,9 @@ HOTKEYS = {
 
 BUY_FROM_THE_MARKET_DATA = [
     {
-        # "regex": '"heavy belt" "rarity: normal" "i.*vel:" "~b/o ([0-9]|(1|2)[0-9]) exa"',  # e
-        "regex": '"talisman" "crit" "~b/o ([0-9]|(1|2)[0-9]) exa"',  # e
-        "item_size": (2, 2),  # e
-        "max_items_to_buy": 15,  # e
+        "regex": '"rings" "normal" "~b/o ([0-9]|(1|2)[0-9]) exa"',  # e
+        "item_size": (1, 1),  # e
+        "max_items_to_buy": 35,  # e
         "max_teleport_attempts": 50,  # e
         "stash": {
             "tabs": {
@@ -541,31 +543,7 @@ BUY_FROM_THE_MARKET_DATA = [
             "activity": "ready_to_start_buying_items",
         },
         "regex_used": False,
-        "session_items_bought_count": 0,
-        "total_items_bought_count": 0,
-        "teleport_attempts_count": 0,
-        "mouse_movement_duration": 0.1,
-        "max_market_attempts": 100,
-    },
-    {
-        # "regex": '"heavy belt" "rarity: normal" "i.*vel:" "~b/o ([0-9]|(1|2)[0-9]) exa"',  # e
-        "regex": '"talisman" "crit" "~b/o ([0-9]|(1|2)[0-9]) exa"',  # e
-        "item_size": (2, 2),  # e
-        "max_items_to_buy": 20,  # e
-        "max_teleport_attempts": 50,  # e
-        "stash": {
-            "tabs": {
-                "purchased_items": [
-                    {"index": 2, "type": "normal", "is_full": False},  # e  # e
-                    {"index": 3, "type": "normal", "is_full": False},  # e  # e
-                ],
-            }
-        },
-        "process": {
-            "location": "hideout",
-            "activity": "ready_to_start_buying_items",
-        },
-        "regex_used": False,
+        "market_running": False, # making sure that the first time market opens, there is no bug as it can close by itself
         "session_items_bought_count": 0,
         "total_items_bought_count": 0,
         "teleport_attempts_count": 0,
