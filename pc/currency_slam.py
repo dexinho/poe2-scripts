@@ -16,7 +16,7 @@ from utility.mouse import move_to
 from utility.delay import sleep
 from utility.move_item import move_item
 from utility.item_data import get_copied_item_data
-from utility.keyboard import modifier_keys_down
+from utility.keyboard import modifier_keys_up
 from utility.regex import paste_regex
 from utility.wait_for import wait_for
 from utility.inventory_management import (
@@ -25,20 +25,29 @@ from utility.inventory_management import (
     locate_inventory_logo,
     open_inventory,
     get_inventory_empty_slots,
+    count_inventory_items,
 )
 from utility.stash_management import (
     from_normal_tab,
+    from_quad_tab,
     open_hideout_stash,
     open_stash_tab,
     locate_stash_logo,
+    check_normal_tab_bottom_right_corner_empty,
+    check_quad_tab_bottom_right_corner_empty,
+    locate_normal_tab_empty_slots,
+    close_stash
 )
 from utility.errors import (
     PoeCharacterNotActive,
     StashLogoNotLocated,
     InventoryLogoNotLocated,
 )
+from utility.main import shut_down
 
 pyautogui.PAUSE = 0.001
+CURRENCY_SLAM = {}
+MAIN_LOOP_COUNT = 0
 
 
 def get_craft_result():
@@ -62,6 +71,7 @@ def handle_craft_currency_selection(currency_name):
         locate_currency_in_currency_tab,
         currency_name,
         raise_error=CraftCurrencyNotFound,
+        wait_attempt_threshold=5
     )
 
     if not craft_currency_located:
@@ -69,13 +79,13 @@ def handle_craft_currency_selection(currency_name):
         exit()
 
     offset_x = (10, 40)
-    offset_y = (10, 20)
+    offset_y = (10, 40)
 
     move_to(
         craft_currency_located["position"],
         offset_x=offset_x,
         offset_y=offset_y,
-        duration=0.3,
+        duration=0.1,
     )
     sleep(0.05)
     pyautogui.rightClick()
@@ -99,6 +109,9 @@ def move_randomly_in_middle_slot(step=2, box_size=1):
     left, top, right, bottom = STARTING_POSITIONS["stash"]["tabs"]["currency"][
         "middle_slot"
     ]
+    
+    middle_slot_offset_top = random.randint(35, 50)
+    top += middle_slot_offset_top
 
     # Start from where the mouse currently is
     cur_x, cur_y = pyautogui.position()
@@ -126,38 +139,51 @@ def move_randomly_in_middle_slot(step=2, box_size=1):
 
 def handle_craft_click():
     pyautogui.click()
-    sleep(CURRENCY_SLAM_DATA["craft_click_delay"])
+    sleep(CURRENCY_SLAM["craft_click_delay"])
+
+
+def handle_craft_currencies_tab():
+    for tab in CURRENCY_SLAM["stash"]["tabs"]["craft_currencies"]:
+        if tab["is_empty"]:
+            continue
+
+        open_stash_tab(tab_index=tab["index"])
+
+        if tab["type"] == "currency":
+            for craft_target in CURRENCY_SLAM["craft_targets"]:
+                currency_in_currency_tab = locate_currency_in_currency_tab(
+                    currency_name=craft_target["craft_currency"]
+                )
+                if not currency_in_currency_tab:
+                    return None
+
+    return True
 
 
 def craft_items(craft_target):
-    CURRENCY_SLAM_DATA["random_pause_limit"] = random.randint(250, 500)
-    CURRENCY_SLAM_DATA["random_pause_delay"] = random.uniform(0.1, 0.2)
+    CURRENCY_SLAM["random_pause_limit"] = random.randint(250, 500)
+    CURRENCY_SLAM["random_pause_delay"] = random.uniform(0.1, 0.2)
+    CURRENCY_SLAM["craft_currency_used_count_checkpoint"] = 5
 
-    if craft_target["craft_currency"] in CURRENCY_SLAM_DATA["slow_craft_currencies"]:
-        CURRENCY_SLAM_DATA["random_pause_limit"] = random.randint(100, 200)
-        CURRENCY_SLAM_DATA["random_pause_delay"] = random.uniform(1, 2)
-        CURRENCY_SLAM_DATA["craft_click_delay"] = random.uniform(0.2, 0.24)
-        CURRENCY_SLAM_DATA["craft_currency_used_count_checkpoint"] = 1
+    if craft_target["craft_currency"] in CURRENCY_SLAM["slow_craft_currencies"]:
+        CURRENCY_SLAM["random_pause_limit"] = random.randint(100, 200)
+        CURRENCY_SLAM["random_pause_delay"] = random.uniform(1, 2)
+        CURRENCY_SLAM["craft_click_delay"] = random.uniform(0.2, 0.24)
+        CURRENCY_SLAM["craft_currency_used_count_checkpoint"] = 1
 
-    craft_click_delay = CURRENCY_SLAM_DATA["craft_click_delay"]
-    tired_craft_click_delay = CURRENCY_SLAM_DATA["craft_click_delay"] * 2
-
-    max_craft_currency_available = craft_target["max_craft_currency_available"]
-    craft_currency_used_count = craft_target["craft_currency_used_count"]
+    craft_click_delay = CURRENCY_SLAM["craft_click_delay"]
+    tired_craft_click_delay = CURRENCY_SLAM["craft_click_delay"] * 2
     craft_currency = craft_target["craft_currency"]
-    regex = craft_target["regex"]
-    max_items_to_craft = craft_target["max_items_to_craft"]
-    item_size = craft_target["item_size"]
-    items_crafted = craft_target["items_crafted"]
-    first_inventory_item_number = craft_target["first_inventory_item_number"]
 
     while True:
-        CURRENCY_SLAM_DATA["random_tiny_mouse_movement"] = random.randint(2, 6)
-        CURRENCY_SLAM_DATA["random_craft_flag"] = random.randint(2, 3)
+        CURRENCY_SLAM["random_tiny_mouse_movement"] = random.randint(2, 6)
+        CURRENCY_SLAM["random_craft_flag"] = random.randint(2, 3)
+        print(craft_target['total_items_crafted'])
 
-        if items_crafted >= max_items_to_craft:
-            print("item craft limit reached...")
-            break
+        if craft_target['total_items_crafted'] >= CURRENCY_SLAM["items_in_inventory_count"]:
+            print("items in inventory crafted...")
+            modifier_keys_up()
+            return True
 
         empty_middle_slot = locate_empty_middle_slot()
 
@@ -167,7 +193,7 @@ def craft_items(craft_target):
             )
             move_item()
 
-        if craft_currency_used_count % CURRENCY_SLAM_DATA["random_craft_flag"] == 0:
+        if craft_target["craft_currency_used_count"] % CURRENCY_SLAM["random_craft_flag"] == 0:
             move_to(
                 STARTING_POSITIONS["stash"]["tabs"]["currency"][
                     "middle_slot_right_side"
@@ -176,15 +202,15 @@ def craft_items(craft_target):
             )  # more randomness
 
         inventory_item_slot_position = get_inventory_item_slot_position(
-            inventory_number=first_inventory_item_number + items_crafted,
-            item_size=item_size,
+            inventory_number=craft_target['total_items_crafted'],
+            item_size=CURRENCY_SLAM["item_size"],
         )
         move_to(inventory_item_slot_position, duration=0.2)
 
         craft_item_data_before_using_crafting_currency = get_copied_item_data()
         move_item()
 
-        if craft_currency_used_count % CURRENCY_SLAM_DATA["random_craft_flag"] == 0:
+        if craft_target["craft_currency_used_count"] % CURRENCY_SLAM["random_craft_flag"] == 0:
             move_to(
                 STARTING_POSITIONS["stash"]["tabs"]["currency"][
                     "middle_slot_left_side"
@@ -195,64 +221,62 @@ def craft_items(craft_target):
         move_to(
             position=STARTING_POSITIONS["stash"]["tabs"]["currency"]["middle_slot"],
         )
-        paste_regex(regex=regex)
-        print("regex:", regex)
+        paste_regex(regex=craft_target["regex"])
+        print("regex:", craft_target["regex"])
 
         pyautogui.keyDown("shift")
-        sleep(CURRENCY_SLAM_DATA["craft_click_delay"])
-        CURRENCY_SLAM_DATA["craft_started"] = False
+        sleep(CURRENCY_SLAM["craft_click_delay"])
+        CURRENCY_SLAM["is_craft_started"] = False
 
         while True:
 
             craft_result_matching_regex = None
 
             if (
-                craft_currency_used_count
-                % CURRENCY_SLAM_DATA["craft_currency_used_count_checkpoint"]
+                craft_target["craft_currency_used_count"]
+                % CURRENCY_SLAM["craft_currency_used_count_checkpoint"]
                 == 0
             ):
                 craft_result_matching_regex = get_craft_result()
 
-            if craft_currency_used_count >= max_craft_currency_available:
+            if craft_target["craft_currency_used_count"] >= CURRENCY_SLAM['max_craft_currency_available']:
                 print("chaos orb limit reached....")
                 return True
 
             if (
-                craft_currency_used_count > 0
-                and craft_currency_used_count
-                % CURRENCY_SLAM_DATA["craft_tired_threshold"]
+                craft_target["craft_currency_used_count"] > 0
+                and craft_target["craft_currency_used_count"] % CURRENCY_SLAM["craft_tired_threshold"]
                 == 0
             ):
-                CURRENCY_SLAM_DATA["random_pause_delay"] = tired_craft_click_delay
+                CURRENCY_SLAM["craft_click_delay"] = tired_craft_click_delay
 
             if craft_result_matching_regex:
                 sleep(0.1)
                 pyautogui.keyUp("shift")
+                sleep(0.05)
                 move_item()
 
-                items_crafted += 1
+                craft_target['total_items_crafted'] += 1
                 break
 
-            if not CURRENCY_SLAM_DATA["craft_started"]:
+            if not CURRENCY_SLAM["is_craft_started"]:
                 handle_craft_click()
-
-                craft_currency_used_count += 1
+                craft_target["craft_currency_used_count"] += 1
                 item_data_after_using_crafting_currency = get_copied_item_data()
+                
                 if (
                     item_data_after_using_crafting_currency
                     != craft_item_data_before_using_crafting_currency
                 ):
-                    CURRENCY_SLAM_DATA["craft_started"] = True
+                    CURRENCY_SLAM["is_craft_started"] = True
                     continue
 
                 handle_craft_currency_selection(craft_currency)
                 if (
-                    craft_currency_used_count
-                    % CURRENCY_SLAM_DATA["random_tiny_mouse_movement"]
+                    craft_target["craft_currency_used_count"]
+                    % CURRENCY_SLAM["random_tiny_mouse_movement"]
                     == 0
-                    or CURRENCY_SLAM_DATA["items_crafted"]
-                    % CURRENCY_SLAM_DATA["random_craft_flag"]
-                    == 0
+                    or craft_target['total_items_crafted'] % CURRENCY_SLAM["random_craft_flag"] == 0
                 ):
                     move_to(
                         STARTING_POSITIONS["stash"]["tabs"]["currency"][
@@ -261,81 +285,188 @@ def craft_items(craft_target):
                         duration=0.2,
                     )  # more randomness
 
+                print(STARTING_POSITIONS["stash"]["tabs"]["currency"])
+                print(type("middle_slot"))
+                print("middle_slot" in STARTING_POSITIONS["stash"]["tabs"]["currency"])
                 move_to(
                     position=STARTING_POSITIONS["stash"]["tabs"]["currency"][
-                        "middle_slot",
+                        "middle_slot"
                     ],
                 )
-                paste_regex(regex=regex)
+                paste_regex(regex=craft_target["regex"])
 
-            if craft_currency_used_count % CURRENCY_SLAM_DATA["random_craft_flag"] == 0:
+            if craft_target["craft_currency_used_count"] % CURRENCY_SLAM["random_craft_flag"] == 0:
                 move_randomly_in_middle_slot()
             handle_craft_click()
 
-            craft_currency_used_count += 1
+            craft_target["craft_currency_used_count"] += 1
 
-            if (
-                craft_currency_used_count % CURRENCY_SLAM_DATA["craft_pause_threshold"]
-                == 0
-            ):
+            if craft_target["craft_currency_used_count"] % CURRENCY_SLAM["craft_pause_threshold"] == 0:
                 break_duration = random.randint(300, 600)
                 print(f"taking break for {break_duration} seconds")
                 sleep(break_duration)
-                CURRENCY_SLAM_DATA["craft_click_delay"] = craft_click_delay
+                CURRENCY_SLAM["craft_click_delay"] = craft_click_delay
 
-            if (
-                craft_currency_used_count % CURRENCY_SLAM_DATA["random_pause_limit"]
-                == 0
-            ):
-                sleep(CURRENCY_SLAM_DATA["random_pause_delay"])
+            if craft_target["craft_currency_used_count"] % CURRENCY_SLAM["random_pause_limit"] == 0:
+                sleep(CURRENCY_SLAM["random_pause_delay"])
                 pyautogui.rightClick()
-                sleep(CURRENCY_SLAM_DATA["random_pause_delay"])
+                sleep(CURRENCY_SLAM["random_pause_delay"])
                 move_item()
-                sleep(CURRENCY_SLAM_DATA["random_pause_delay"])
+                sleep(CURRENCY_SLAM["random_pause_delay"])
                 break
+
+def update_total_items_crafted():
+    CURRENCY_SLAM['total_items_crafted'] += CURRENCY_SLAM['craft_targets'][0]['total_items_crafted']
+    for craft_target in CURRENCY_SLAM['craft_targets']:
+        craft_target['total_items_crafted'] = 0
+        
+    return True
+
+def handle_finished_items():
+    are_items_moved = False
+    moving_items_attempted = False
+    for tab in CURRENCY_SLAM["stash"]["tabs"]["finished_items"]:
+        if tab["is_full"]:
+            continue
+
+        empty_inventory_slots = get_inventory_empty_slots(full_inventory=True)
+        if empty_inventory_slots:
+            return True
+
+        open_stash_tab(tab_index=tab["index"])
+
+        from_inventory(
+            item_size=CURRENCY_SLAM["item_size"],
+            max_items_to_move=CURRENCY_SLAM["items_in_inventory_count"],
+        )
+        moving_items_attempted = True
+
+        if tab["type"] == "normal":
+            normal_tab_bottom_right_corner_empty = (
+                check_normal_tab_bottom_right_corner_empty()
+            )
+            if not normal_tab_bottom_right_corner_empty:
+                tab["is_full"] = True
+                continue
+            are_items_moved = True
+
+        if tab["type"] == "quad":
+            quad_tab_bottom_right_corner_empty = (
+                check_quad_tab_bottom_right_corner_empty()
+            )
+            if not quad_tab_bottom_right_corner_empty:
+                tab["is_full"] = True
+                continue
+            are_items_moved = True
+
+        if are_items_moved:
+            return True
+
+    if not are_items_moved and moving_items_attempted:
+        print("no space in finished items tab!")
+        return None
+
+    CURRENCY_SLAM["items_in_inventory_count"] = 0
+    return True
+
+
+def handle_blank_items():
+    stash_logo = locate_stash_logo()
+    if not stash_logo:
+        open_hideout_stash()
+        wait_for(locate_stash_logo, raise_error=StashLogoNotLocated)
+
+    remaining_items_to_move = min(
+        CURRENCY_SLAM["max_items_in_inventory"],
+        CURRENCY_SLAM["max_items_to_craft"] - CURRENCY_SLAM["total_items_crafted"],
+    )
+    CURRENCY_SLAM["items_in_inventory_count"] = 0
+
+    for tab in CURRENCY_SLAM["stash"]["tabs"]["blank_items"]:
+        if tab["items"] <= 0:
+            continue
+
+        open_stash_tab(tab_index=tab["index"])
+
+        normal_tab_empty_slots = locate_normal_tab_empty_slots(full_stash=True)
+        if normal_tab_empty_slots:
+            tab["is_empty"] = True
+            continue
+
+        if tab["type"] == "normal":
+            items_to_move = min(tab["items"], remaining_items_to_move)
+            from_normal_tab(
+                item_size=CURRENCY_SLAM["item_size"],
+                max_items_to_move=items_to_move,
+                starting_slot=tab["moved"],
+            )
+            tab["items"] -= items_to_move
+            tab["moved"] += items_to_move
+
+        if tab["type"] == "quad":
+            items_to_move = min(tab["items"], remaining_items_to_move)
+            from_quad_tab(
+                item_size=CURRENCY_SLAM["item_size"],
+                max_items_to_move=items_to_move,
+                starting_slot=tab["moved"],
+            )
+
+            tab["items"] -= items_to_move
+            tab["moved"] += items_to_move
+
+        CURRENCY_SLAM["items_in_inventory_count"] = count_inventory_items(
+            CURRENCY_SLAM["item_size"]
+        )
+        remaining_items_to_move -= CURRENCY_SLAM["items_in_inventory_count"]
+
+        print("remaining_items_to_move", remaining_items_to_move)
+
+        if remaining_items_to_move <= 0:
+            print("blank items moved!")
+            return True
+
+    if CURRENCY_SLAM["items_in_inventory_count"] > 0:
+        return True
+
+    return None
 
 
 def currency_slam():
 
     try:
-        for craft_target in CURRENCY_SLAM_DATA["craft_targets"]:
-            wait_for(
-                locate_stash_logo,
-                wait_attempt_threshold=50,
-                raise_error=StashLogoNotLocated,
-            )
-            open_stash_tab(
-                tab_index=CURRENCY_SLAM_DATA["stash"]["tabs"]["currency"][
-                    "crafting_mats"
-                ][0]["index"]
-            )
-            wait_for(
-                locate_inventory_logo,
-                wait_attempt_threshold=50,
-                raise_error=InventoryLogoNotLocated,
-            )
-            craft_items(craft_target=craft_target)
-            CURRENCY_SLAM_DATA["craft_targets_index"] += 1
+        global CURRENCY_SLAM, MAIN_LOOP_COUNT
+        for i, CURRENCY_SLAM in enumerate(CURRENCY_SLAM_DATA):
+            if i < MAIN_LOOP_COUNT:
+                continue
 
-            open_stash_tab(
-                tab_index=CURRENCY_SLAM_DATA["stash"]["tabs"]["normal"][0]["blank_items"]
-            )
-            from_inventory(
-                max_items_to_move=craft_target["max_items_to_craft"],
-                item_size=craft_target["item_size"],
-            )
-            open_stash_tab(
-                tab_index=CURRENCY_SLAM_DATA["stash"]["tabs"]["normal"][0][
-                    "finished_items"
-                ]
-            )
-            from_normal_tab(
-                max_items_to_move=craft_target["max_items_to_craft"],
-                item_size=craft_target["item_size"],
-            )
-            open_stash_tab(tab_index=0)
+            for _ in range(CURRENCY_SLAM["items_currency_slam_attempts"]):
+                # handle_blank_items()
+                # handle_craft_currencies_tab()
+                CURRENCY_SLAM['items_in_inventory_count'] = 2
+                for craft_target in CURRENCY_SLAM["craft_targets"]:
+                    craft_items_done = craft_items(craft_target=craft_target)
+                    if not craft_items_done:
+                        handle_finished_items()
+                        close_stash()
+                        print('done crafting')
+                        return True
+                        
+                    CURRENCY_SLAM["craft_targets_index"] += 1
+                
+                modifier_keys_up()
+                # shut_down()
+                exit()
+                # we need to fix scripts being done when max items to craft are reached
+                
+                handle_finished_items()
+                update_total_items_crafted()
+                
+                if CURRENCY_SLAM['total_items_crafted'] >= CURRENCY_SLAM['max_items_to_craft']:
+                    close_stash()
+                    return True
+                
     except pyautogui.FailSafeException:
-        modifier_keys_down()
+        modifier_keys_up()
 
     except PoeCharacterNotActive:
         start_poe2()
@@ -347,9 +478,9 @@ def currency_slam():
         sleep(1)
         open_stash_tab(tab_index=0)
         sleep(1)
-        craft_targets_index = CURRENCY_SLAM_DATA["craft_targets_index"]
+        craft_targets_index = CURRENCY_SLAM["craft_targets_index"]
         currency_in_currency_tab = locate_currency_in_currency_tab(
-            currency_name=CURRENCY_SLAM_DATA["craft_targets"][craft_targets_index][
+            currency_name=CURRENCY_SLAM["craft_targets"][craft_targets_index][
                 "craft_currency"
             ]
         )
@@ -381,6 +512,9 @@ def currency_slam():
             exit()
 
         return currency_slam()
+    
+    finally:
+        modifier_keys_up()
 
 
 # highlight_text = "(4[7-9]|50).*spirit"
@@ -420,3 +554,5 @@ highlight_text = "120 to"
 # sleep(1)
 # from_inventory(starting_slot=0, max_items_to_move=8, item_size=(2, 2))
 # shut_down()
+
+# fix max_items_to_craft as it keeps on crafting even if max is reached

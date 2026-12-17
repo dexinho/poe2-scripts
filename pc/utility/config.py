@@ -306,7 +306,10 @@ REGIONS = {
             "search_button": (280, 820, 100, 20),
         },
         "search_options": None,
-        "search_results": {"travel_to_hideout_button": (1680, 200, 50, 850), 'search_results_text': (1250, 15, 80, 30)},
+        "search_results": {
+            "travel_to_hideout_button": (1680, 200, 50, 850),
+            "search_results_text": (1250, 15, 80, 30),
+        },
     },
     "npcs": {
         "doryani": {
@@ -400,6 +403,7 @@ REGIONS = {
 STARTING_POSITIONS = {
     "screen": {
         "top": (0, 0, 1920, 20),
+        "top_left": (0, 0, 200, 20),
         "left": (0, 0, 20, 1080),
         "all": (0, 0, 1920, 1080),
     },
@@ -514,91 +518,6 @@ HIDEOUT_OWNERS = {
     "": "canal hideout",
 }
 
-HOTKEYS = {
-    "market_panel": ["`"],
-    "inventory": ["ctrl", "e"],
-    "move_up": ["w"],
-    "move_down": ["s"],
-    "move_left": ["a"],
-    "move_right": ["d"],
-    "dodge_roll": ["space"],
-}
-
-BUY_FROM_THE_MARKET_DATA = [
-    {
-        "regex": '"rings" "normal" "~b/o ([0-9]|(1|2)[0-9]) exa"',  # e
-        "item_size": (1, 1),  # e
-        "max_items_to_buy": 35,  # e
-        "max_teleport_attempts": 50,  # e
-        "stash": {
-            "tabs": {
-                "purchased_items": [
-                    {"index": 2, "type": "normal", "is_full": False},  # e  # e
-                    {"index": 3, "type": "normal", "is_full": False},  # e  # e
-                ],
-            }
-        },
-        "process": {
-            "location": "hideout",
-            "activity": "ready_to_start_buying_items",
-        },
-        "regex_used": False,
-        "market_running": False, # making sure that the first time market opens, there is no bug as it can close by itself
-        "session_items_bought_count": 0,
-        "total_items_bought_count": 0,
-        "teleport_attempts_count": 0,
-        "mouse_movement_duration": 0.1,
-        "max_market_attempts": 100,
-    },
-]
-
-CURRENCY_SLAM_DATA = {
-    "craft_targets": [
-        {
-            "craft_currency": "chaos orb",
-            "regex": "spirit|spell",
-            "items_crafted": 0,
-            "max_craft_currency_available": 30000,
-            "max_items_to_craft": 5,
-            "craft_currency_used_count": 0,
-            "item_size": (1, 1),
-            "first_inventory_item_number": 0,
-        },
-        {
-            "craft_currency": "chaos orb",
-            "regex": "spirit|spell",
-            "items_crafted": 0,
-            "max_craft_currency_available": 30000,
-            "max_items_to_craft": 5,
-            "craft_currency_used_count": 0,
-            "item_size": (1, 1),
-            "first_inventory_item_number": 0,
-        },
-    ],
-    "slow_craft_currencies": ["chaos orb", "divine orb"],
-    "craft_pause_threshold": 3000,
-    "craft_tired_threshold": 2500,
-    "craft_click_delay": 0.02,
-    "craft_currency_used_count_checkpoint": 5,
-    "random_pause_limit": 0,
-    "random_pause_delay": 0,
-    "random_craft_flag": 0,
-    "random_tiny_mouse_movement": 0,
-    "craft_started": False,
-    "craft_targets_index": 0,
-    "stash": {
-        "tabs": {
-            "currency": {
-                "crafting_mats": [{"index": 0, "is_empty": False}],
-            },
-            "normal": {
-                "blank_items": [{"index": 5, "is_empty": False}],
-                "finished_items": [{"index": 5, "is_empty": False}],
-            },
-        }
-    },
-}
-
 CURRENCY_DATA = {
     # --- general orbs ---
     "mirror_of_kalandra": {"stack_size": 10, "source": "general"},
@@ -646,7 +565,170 @@ CURRENCY_DATA = {
 }
 
 
+HOTKEYS = {
+    "market_panel": ["`"],
+    "inventory": ["ctrl", "e"],
+    "move_up": ["w"],
+    "move_down": ["s"],
+    "move_left": ["a"],
+    "move_right": ["d"],
+    "dodge_roll": ["space"],
+}
+
+BUY_FROM_THE_MARKET_DATA = [
+    {
+        "regex": '"heavy belt" "normal" "~b/o [1-2] exa"',  # e
+        "item_size": (2, 1),  # e
+        "max_items_to_buy": 200,  # e
+        "max_teleport_attempts": 50,  # e
+        "stash": {
+            "tabs": {
+                "purchased_items": [
+                    {"index": 6, "type": "normal", "is_full": False},  # e  # e
+                ],
+            }
+        },
+        "process": {
+            "location": "hideout",
+            "activity": "ready_to_start_buying_items",
+        },
+        "regex_used": False,
+        "market_running": False,  # making sure that the first time market opens, there is no bug as it can close by itself
+        "session_items_bought_count": 0,
+        "total_items_bought_count": 0,
+        "teleport_attempts_count": 0,
+        "mouse_movement_duration": 0.1,
+        "max_market_attempts": 100,
+    },
+]
+
+CURRENCY_SLAM_DATA = [
+    {
+        "craft_targets": [
+            {
+                "craft_currency": "chaos_orb",  # e
+                # "regex":'"1 to level of all (spell|melee|proj).* skills"',  # e
+                # "regex":'"(2[0-9]|3[0-9]|4[0-9]).* spirit"',  # e
+                "regex": '"(4[7-9]|50).*spirit|3.*(spell).* skills"',  # e
+                # "regex": '"3.*(spell).*skills"',  # e
+                # "regex": '"3.*(spell|proj|melee|minion).* skills"',  # e
+                "craft_currency_used_count": 0,
+                "total_items_crafted": 0,
+            },
+        ],
+        "item_size": (1, 1),  # e
+        "max_items_to_craft": 4,  # e
+        "max_items_in_inventory": 60,  # e
+        "max_craft_currency_available": 30000,  # e
+        "stash": {
+            "tabs": {
+                "craft_currencies": [
+                    {"index": 0, "type": "currency", "is_empty": False}  # e  # e
+                ],
+                "blank_items": [
+                    {
+                        "index": 3,
+                        "items": 1,
+                        "type": "normal",
+                        "moved": 0,
+                    },  # e  # e  # e
+                ],
+                "finished_items": [
+                    {"index": 3, "type": "normal", "is_full": False},  # e  # e
+                    {"index": 3, "type": "normal", "is_full": False},  # e  # e
+                ],
+            }
+        },
+        "slow_craft_currencies": ["chaos_orb", "divine_orb"],
+        "craft_pause_threshold": 3000,
+        "craft_tired_threshold": 2500,
+        "is_craft_started": False,
+        "craft_targets_index": 0,
+        "items_in_inventory_count": 0,
+        "items_currency_slam_attempts": 10,
+        "total_items_crafted": 0,
+        'craft_click_delay': 0.02
+    }
+]
+
+
 DESECRATE_DATA = [
+    {
+        "modifier": {
+            "desired": "spell",  # e
+            "avoid": "increased global armour, evasion and energy",  # e
+        },
+        "currencies": {
+            "use": [
+                {
+                    "name": "runic_alloy",  # e
+                    "inventory": {
+                        "stack_size": 0,
+                        "positions": [],
+                    },
+                    "stash": {"is_available": True},
+                },
+                {
+                    "name": "preserved_collarbone",  # e
+                    "inventory": {
+                        "stack_size": 0,
+                        "positions": [],
+                    },
+                    "stash": {"is_available": True},
+                },
+            ],
+            "activate": [
+                {
+                    "name": "omen_of_sinistral_necromancy",  # e
+                    "inventory": {
+                        "stack_size": 0,
+                        "positions": [],
+                    },
+                    "stash": {"is_available": True},
+                },
+            ],
+        },
+        "max_items_to_desecrate": 8,  # e
+        "max_desecrate_attempts": 500,  # e
+        "max_items_in_inventory": 1,  # e
+        "max_craft_currency_stack_size_in_inventory": 20,  # e
+        "item_size": (1, 1),  # e
+        "stash": {
+            "tabs": {
+                "craft_currencies": [
+                    {"index": 0, "type": "currency", "is_empty": False}  # e  # e
+                ],
+                "blank_items": [
+                    {
+                        "index": 1,
+                        "items": 8,
+                        "type": "normal",
+                        "moved": 0,
+                    },  # e  # e  # e
+                ],
+                "finished_items": [
+                    {"index": 3, "type": "normal", "is_full": False},  # e  # e
+                ],
+            }
+        },
+        "random_desecrate_attempt_pause": 20,
+        "session_items_desecrated": 0,
+        "session_desecrate_attempt_count": 0,
+        "total_items_desecrated": 0,
+        "total_desecrate_attempt_count": 0,
+        "items_in_inventory_count": 0,
+        "mouse_movement_duration": 0.08,  # e
+        "process": {
+            "location": "hideout",
+            "activity": "ready_to_teleport_to_well_of_souls",
+        },
+        "is_craft_finished": False,
+        "maximum_sessions_attempts": 200,
+        "reroll_desecrate_mods_available": False,
+        "log_file_name": "desecrate_attempts.json",
+        "item_class": "",
+        "desecrate_currency": "",
+    },
     {
         "modifier": {
             "desired": "spell|life|mana|spirit",  # e

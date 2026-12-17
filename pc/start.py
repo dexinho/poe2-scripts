@@ -8,8 +8,9 @@ from utility.main import shut_down
 def start():
     focus_game()
     # desecrate()
-    buy_from_the_market()
-    # currency_slam()
+    # buy_from_the_market()
+    currency_slam()
+    
 
 start()
 # shut_down()

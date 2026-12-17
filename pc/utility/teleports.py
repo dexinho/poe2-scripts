@@ -43,7 +43,7 @@ def teleport_to_well_of_souls():
         print("unable to locate well of souls teleport button")
         return None
 
-    move_to(well_of_souls_teleport_button["position"])
+    move_to(well_of_souls_teleport_button["position"], duration=0.2)
     pyautogui.click()
     sleep(1, random_delay=False)
 

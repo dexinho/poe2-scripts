@@ -169,7 +169,6 @@ def locate_currency_in_currency_tab(currency_name):
 
     modified_currency_name = currency_name.replace("_", " ")
     modified_currency_name = '"^' + modified_currency_name + '$"'
-    offset_x = random.randint(10, 40)
     paste_regex(regex=modified_currency_name)
     sleep(0.1)
     move_to(STARTING_POSITIONS["stash"]["main"]["bottom_side"], duration=0.1)
@@ -184,13 +183,6 @@ def locate_currency_in_currency_tab(currency_name):
         print("unable to locate currency in currency tab")
 
         return None
-
-    currency_in_currency_tab["position"] = (
-        currency_in_currency_tab["position"][0] + offset_x,
-        currency_in_currency_tab["position"][1],
-        currency_in_currency_tab["position"][2] + offset_x,
-        currency_in_currency_tab["position"][3],
-    )
 
     return currency_in_currency_tab
 

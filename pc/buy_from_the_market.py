@@ -357,13 +357,13 @@ def from_inventory_to_stash(full_inventory=False):
         if tab["is_full"]:
             continue
 
-        empty_inventory_slots = get_inventory_empty_slots(full_inventory=full_inventory)
+        empty_inventory_slots = get_inventory_empty_slots(full_inventory=True)
         if empty_inventory_slots:
             print("empty inventory")
             return True
 
         open_stash_tab(tab_index=tab["index"])
-
+        print('moving number of items to stash:', BUY_FROM_THE_MARKET["session_items_bought_count"])
         from_inventory(
             item_size=BUY_FROM_THE_MARKET["item_size"],
             max_items_to_move=BUY_FROM_THE_MARKET["session_items_bought_count"],
@@ -566,7 +566,7 @@ def start_buying():
         last_highlighted_item_bought_position = (0, 0, 0, 0)
         last_highlighted_item_bought_position_offset = 5
         duplicate_purchase_attempts_count = 0
-        max_duplicate_purchase_attempts = 100
+        max_duplicate_purchase_attempts = 20
         highlighted_item_position_offset_x = (10, 40)
         highlighted_item_position_offset_y = (5, 10)
         while True:
@@ -812,5 +812,3 @@ def buy_from_the_market():
 
 
 # "regex": '"heavy belt" "rarity: normal" "i.*vel:" "~b/o ([0-9]|(1|2)[0-9]) exa"',  # e
-empty_inventory_slots = get_inventory_empty_slots(full_inventory=True)
-print(empty_inventory_slots)

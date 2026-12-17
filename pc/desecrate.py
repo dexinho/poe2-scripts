@@ -842,7 +842,15 @@ def move_currency_from_currency_tab(currency):
         currency["stash"]["is_available"] = False
         return None
 
-    move_to(currency_in_tab["position"], duration=0.1)
+    offset_x = (10, 40)
+    offset_y = (10, 40)
+
+    move_to(
+        currency_in_tab["position"],
+        offset_x=offset_x,
+        offset_y=offset_y,
+        duration=0.3,
+    )
 
     item_data = get_copied_item_data()
     currency_stack_left = get_currency_stack_size(item_data)
@@ -1073,35 +1081,6 @@ def handle_desecrate_item_craft_cycle(item_position):
                 raise_error=WellOfSoulsLogoNotLocated,
             )
             sleep(1)
-        if not DESECRATE["reroll_desecrate_mods_available"]:
-            remove_sold_item_notification_popup()
-            desecrate_options = wait_for(locate_desecrate_options)
-            desecrate_options = handle_desecrate_options(
-                desecrate_options=desecrate_options,
-                desired_desecrate_mod=DESECRATE["modifier"]["desired"],
-                avoid_desecrate_mod=DESECRATE["modifier"]["avoid"],
-            )
-            log_desecrate_options(options=desecrate_options)
-            select_desecrate_mod(
-                desired_desecrate_mod_position=desecrate_options[
-                    "desired_desecrate_mod"
-                ]["position"],
-                avoid_desecrate_mod_position=desecrate_options["avoid_desecrate_mod"][
-                    "position"
-                ],
-            )
-            click_well_of_souls_confirm_button()
-            wait_for(
-                locate_well_of_souls_logo,
-                raise_error=WellOfSoulsLogoNotLocated,
-            )
-
-            if not desecrate_options["desired_desecrate_mod"]["found"]:
-                move_item_from_well_of_souls()
-                continue
-
-            move_item_from_well_of_souls()
-            return True
 
         currencies_activate_stack_sizes = check_currencies_activate_stack_sizes()
         if not currencies_activate_stack_sizes:
@@ -1188,6 +1167,19 @@ def handle_desecrate_item_craft_cycle(item_position):
             )
             move_item_from_well_of_souls()
             return True
+        
+        if not DESECRATE['reroll_desecrate_mods_available']:
+            select_desecrate_mod(
+                avoid_desecrate_mod_position=desecrate_options["avoid_desecrate_mod"][
+                    "position"
+                ]
+            )
+            
+            click_well_of_souls_confirm_button()
+            wait_for(locate_well_of_souls_logo, raise_error=WellOfSoulsLogoNotLocated)
+            move_item_from_well_of_souls()
+            
+            continue
 
         remove_sold_item_notification_popup()
         reroll_desecrate_mods()
